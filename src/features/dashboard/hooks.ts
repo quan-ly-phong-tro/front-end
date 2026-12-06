@@ -3,12 +3,13 @@ import { fetchDashboardSummary } from '@/features/dashboard/api';
 
 export const dashboardKeys = {
   all: ['dashboard'] as const,
-  summary: (houseId: string) => [...dashboardKeys.all, 'summary', houseId] as const,
+  summary: (accountId?: string) => [...dashboardKeys.all, 'summary', accountId] as const,
 };
 
-export function useDashboardSummary(houseId: string) {
+export function useDashboardSummary(accountId?: string) {
   return useQuery({
-    queryKey: dashboardKeys.summary(houseId),
-    queryFn: () => fetchDashboardSummary(houseId),
+    queryKey: dashboardKeys.summary(accountId),
+    queryFn: ({ signal }) => fetchDashboardSummary(signal),
+    enabled: Boolean(accountId),
   });
 }

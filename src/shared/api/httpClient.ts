@@ -1,37 +1,20 @@
 import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
-import type { ApiResponse, QueryResultWithSource, UserRole } from '@/shared/api/types';
+import type { ApiResponse, QueryResultWithSource } from '@/shared/api/types';
+import { readSession, SESSION_EXPIRED_EVENT } from '@/shared/api/session';
 import { ApiClientError, isApiErrorPayload } from '@/shared/utils/error';
 
 const DEFAULT_API_BASE_URL = '/api';
-const ACCESS_TOKEN_KEY = 'troviet_access_token';
-const ACTIVE_ROLE_KEY = 'troviet_active_role';
+export const LOGIN_ENDPOINT = '/v1/auth/login';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL;
 export const IS_MOCK_FALLBACK_ENABLED =
   (import.meta.env.VITE_ENABLE_MOCK_FALLBACK ?? 'true').toLowerCase() !== 'false';
 
-function createCorrelationId(): string {
+function createRequestId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
   return `tv-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-export function getStoredRole(): UserRole {
-  if (typeof window === 'undefined') {
-    return 'LANDLORD';
-  }
-  const stored = window.localStorage.getItem(ACTIVE_ROLE_KEY);
-  if (stored === 'LANDLORD' || stored === 'MANAGER' || stored === 'TENANT') {
-    return stored;
-  }
-  return 'LANDLORD';
-}
-
-export function setStoredRole(role: UserRole): void {
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem(ACTIVE_ROLE_KEY, role);
-  }
 }
 
 export const httpClient = axios.create({
@@ -44,15 +27,11 @@ export const httpClient = axios.create({
 });
 
 httpClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  if (typeof window !== 'undefined') {
-    const token = window.localStorage.getItem(ACCESS_TOKEN_KEY);
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+  const session = readSession();
+  if (session && config.url !== LOGIN_ENDPOINT) {
+    config.headers.Authorization = `Bearer ${session.accessToken}`;
   }
-
-  config.headers['X-Active-Role'] = getStoredRole();
-  config.headers['X-Correlation-Id'] = createCorrelationId();
+  config.headers['X-Request-Id'] = createRequestId();
   return config;
 });
 
@@ -71,6 +50,11 @@ httpClient.interceptors.response.use(
     }
 
     const { status, data } = error.response;
+    const session = readSession();
+    if (status === 401 && session &&
+      error.config?.headers.get('Authorization') === `Bearer ${session.accessToken}`) {
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    }
     const payload = isApiErrorPayload(data) ? data : undefined;
 
     const statusFallbackMessage: Record<number, string> = {

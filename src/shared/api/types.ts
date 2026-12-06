@@ -1,14 +1,4 @@
-export type UserRole = 'LANDLORD' | 'MANAGER' | 'TENANT';
-
-export interface ActiveUserProfile {
-  readonly id: string;
-  readonly fullName: string;
-  readonly phone: string;
-  readonly role: UserRole;
-  readonly roleLabel: string;
-  readonly propertyScope: string;
-  readonly initials: string;
-}
+export type UserRole = 'LANDLORD' | 'TENANT';
 
 export interface ApiResponse<T> {
   readonly success: boolean;

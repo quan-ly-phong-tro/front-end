@@ -1,8 +1,11 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router';
-import { AppLayout } from '@/shared/components/AppLayout';
+import { LandlordOnly, RequireSession } from '@/app/authRoutes';
 import { NotFoundPage, RouteFallback } from '@/shared/components/RouteStatus';
 
+const LoginPage = lazy(() =>
+  import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage })),
+);
 const DashboardPage = lazy(() =>
   import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 );
@@ -21,12 +24,13 @@ function withSuspense(node: ReactNode) {
 }
 
 export const router = createBrowserRouter([
+  { path: '/login', element: withSuspense(<LoginPage />) },
   {
     path: '/',
-    element: <AppLayout />,
+    element: <RequireSession />,
     children: [
-      { index: true, element: withSuspense(<DashboardPage />) },
-      { path: 'rooms', element: withSuspense(<RoomsPage />) },
+      { index: true, element: withSuspense(<LandlordOnly><DashboardPage /></LandlordOnly>) },
+      { path: 'rooms', element: withSuspense(<LandlordOnly><RoomsPage /></LandlordOnly>) },
       { path: 'contracts', element: withSuspense(<ContractsPage />) },
       { path: 'bills', element: withSuspense(<BillsPage />) },
       { path: '*', element: <NotFoundPage /> },

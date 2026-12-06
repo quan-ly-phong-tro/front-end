@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { Drawer, Tooltip } from 'antd';
+import { Button, Drawer, Tooltip } from 'antd';
 import {
   Building2,
   ChevronLeft,
   ChevronRight,
   FileSignature,
   LayoutDashboard,
+  LogOut,
   Menu,
   ReceiptText,
   Server,
 } from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { API_BASE_URL } from '@/shared/api/httpClient';
-import { RoleSwitcher } from '@/shared/components/RoleSwitcher';
 import { useRole } from '@/shared/hooks/useRole';
 import { cn } from '@/shared/utils/format';
 
@@ -95,7 +95,11 @@ interface SidebarContentProps {
 }
 
 function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
-  const { profile } = useRole();
+  const { account, canManageOperations } = useRole();
+  const menuItems = canManageOperations ? NAV_ITEMS : NAV_ITEMS.filter((item) =>
+    item.path === '/contracts' || item.path === '/bills',
+  );
+  const roleLabel = account?.role === 'LANDLORD' ? 'Chủ trọ' : 'Khách thuê';
 
   return (
     <div className="flex h-full flex-col bg-[#0B1320] text-slate-200">
@@ -110,7 +114,7 @@ function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
           </div>
         ) : null}
 
-        {NAV_ITEMS.map((item) => {
+        {menuItems.map((item) => {
           const Icon = item.icon;
           const link = (
             <NavLink
@@ -167,15 +171,15 @@ function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
         >
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-600/25 font-mono text-xs font-bold text-teal-300 ring-1 ring-teal-500/30">
-              {profile.initials}
+              {account?.email.slice(0, 2).toUpperCase()}
             </div>
             {!collapsed ? (
               <div className="min-w-0">
                 <div className="truncate text-xs font-semibold text-white">
-                  {profile.fullName}
+                  {account?.email}
                 </div>
                 <div className="truncate text-[11px] text-slate-400">
-                  {profile.propertyScope}
+                  {roleLabel}
                 </div>
               </div>
             ) : null}
@@ -190,6 +194,7 @@ export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { endSession } = useRole();
 
   const activeNav =
     NAV_ITEMS.find((item) =>
@@ -267,7 +272,12 @@ export function AppLayout() {
                 <span className="font-mono">{API_BASE_URL}</span>
               </div>
             </Tooltip>
-            <RoleSwitcher />
+            <Button
+              onClick={endSession}
+              icon={<LogOut className="size-4" aria-hidden="true" />}
+            >
+              Đăng xuất
+            </Button>
           </div>
         </header>
 
