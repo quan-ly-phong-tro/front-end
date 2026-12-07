@@ -5,7 +5,7 @@ import type {
   CreateContractRequest,
   CreateContractRoomRequest,
   RentalContract,
-  SaveTenantProfileRequest,
+  SaveTenantProfileInput,
   TenantProfile,
 } from '@/features/contracts/types';
 
@@ -31,9 +31,12 @@ export function fetchTenantProfiles(signal: AbortSignal) {
   );
 }
 
-export function saveTenantProfile(tenantAccountId: string, request: SaveTenantProfileRequest) {
+export function saveTenantProfile(input: SaveTenantProfileInput) {
+  if ('account' in input) {
+    return unwrapApiResponse(httpClient.post<ApiResponse<TenantProfile>>('/v1/tenant-profiles', input));
+  }
   return unwrapApiResponse(
-    httpClient.put<ApiResponse<TenantProfile>>(`/v1/tenant-profiles/${tenantAccountId}`, request),
+    httpClient.put<ApiResponse<TenantProfile>>(`/v1/tenant-profiles/${input.tenantAccountId}`, input.profile),
   );
 }
 

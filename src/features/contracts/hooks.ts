@@ -7,7 +7,7 @@ import {
   fetchTenantProfiles,
   saveTenantProfile,
 } from '@/features/contracts/api';
-import type { ContractRoom, SaveTenantProfileRequest, TenantProfile } from '@/features/contracts/types';
+import type { ContractRoom, TenantProfile } from '@/features/contracts/types';
 
 export const contractsKeys = {
   all: ['contracts'] as const,
@@ -58,10 +58,8 @@ export function useTenantProfiles(enabled: boolean) {
 export function useSaveTenantProfile() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ tenantAccountId, request }: {
-      readonly tenantAccountId: string;
-      readonly request: SaveTenantProfileRequest;
-    }) => saveTenantProfile(tenantAccountId, request),
+    mutationFn: saveTenantProfile,
+    gcTime: 0,
     onSuccess: (profile) => {
       queryClient.setQueryData<readonly TenantProfile[]>(contractsKeys.tenantProfiles(), (current) =>
         [

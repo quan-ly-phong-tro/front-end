@@ -1,11 +1,12 @@
 import { Alert, Button, DatePicker, Drawer, Form, Input, Switch } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useSaveTenantProfile } from '@/features/contracts/hooks';
-import type { TenantProfile } from '@/features/contracts/types';
-import { ApiClientError, getErrorMessage } from '@/shared/utils/error';
+import type { SaveTenantProfileRequest, TenantProfile } from '@/features/contracts/types';
+import { getErrorMessage } from '@/shared/utils/error';
 
 interface ProfileFormValues {
-  readonly tenantAccountId: string;
+  readonly email: string;
+  readonly password: string;
   readonly fullName: string;
   readonly phone: string;
   readonly cccd: string;
@@ -17,44 +18,40 @@ interface ProfileFormValues {
 
 interface TenantProfileDrawerProps {
   readonly profile: TenantProfile | null;
-  readonly profiles: readonly TenantProfile[];
   readonly onClose: () => void;
   readonly onSaved: () => void;
 }
 
-const accountIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const phonePattern = /^\+?[0-9]{9,15}$/;
 
 function normalizePhone(value: string) {
   return value.replace(/[\s().-]/g, '');
 }
 
-export function TenantProfileDrawer({ profile, profiles, onClose, onSaved }: TenantProfileDrawerProps) {
+export function TenantProfileDrawer({ profile, onClose, onSaved }: TenantProfileDrawerProps) {
   const [form] = Form.useForm<ProfileFormValues>();
   const saveProfile = useSaveTenantProfile();
   const residence = profile?.temporaryResidence;
   const hasResidence = Form.useWatch('hasResidence', form) ?? Boolean(residence);
 
   function submit(values: ProfileFormValues) {
-    saveProfile.mutate({
-      tenantAccountId: values.tenantAccountId.trim().toLowerCase(),
-      request: {
-        fullName: values.fullName.trim(),
-        phone: normalizePhone(values.phone),
-        cccd: values.cccd.trim(),
-        temporaryResidence: values.hasResidence && values.startsOn && values.address
-          ? {
-              address: values.address.trim(),
-              startsOn: values.startsOn.format('YYYY-MM-DD'),
-              endsOn: values.endsOn?.format('YYYY-MM-DD') ?? null,
-            }
-          : null,
-      },
-    }, { onSuccess: onSaved });
+    const details: SaveTenantProfileRequest = {
+      fullName: values.fullName.trim(),
+      phone: normalizePhone(values.phone),
+      cccd: values.cccd.trim(),
+      temporaryResidence: values.hasResidence && values.startsOn && values.address
+        ? {
+            address: values.address.trim(),
+            startsOn: values.startsOn.format('YYYY-MM-DD'),
+            endsOn: values.endsOn?.format('YYYY-MM-DD') ?? null,
+          }
+        : null,
+    };
+    saveProfile.mutate(profile
+      ? { tenantAccountId: profile.tenantAccountId, profile: details }
+      : { account: { email: values.email.trim().toLowerCase(), password: values.password }, profile: details },
+    { onSuccess: onSaved });
   }
-
-  const accountNotFound =
-    saveProfile.error instanceof ApiClientError && saveProfile.error.code === 'REFERENCE_NOT_FOUND';
 
   return (
     <Drawer
@@ -79,9 +76,7 @@ export function TenantProfileDrawer({ profile, profiles, onClose, onSaved }: Ten
           className="mb-5"
           type="error"
           showIcon
-          message={accountNotFound
-            ? 'Không tìm thấy tài khoản khách thuê. Kiểm tra lại mã tài khoản đã được cấp.'
-            : getErrorMessage(saveProfile.error)}
+          message={getErrorMessage(saveProfile.error)}
         />
       ) : null}
       <Form<ProfileFormValues>
@@ -95,7 +90,6 @@ export function TenantProfileDrawer({ profile, profiles, onClose, onSaved }: Ten
         }}
         onFinish={submit}
         initialValues={{
-          tenantAccountId: profile?.tenantAccountId,
           fullName: profile?.fullName,
           phone: profile?.phone ?? '',
           cccd: profile?.cccd ?? '',
@@ -105,24 +99,40 @@ export function TenantProfileDrawer({ profile, profiles, onClose, onSaved }: Ten
           endsOn: residence?.endsOn ? dayjs(residence.endsOn) : undefined,
         }}
       >
-        <Form.Item
-          name="tenantAccountId"
-          label="Mã tài khoản khách thuê"
-          extra={profile ? undefined : 'Dùng mã (UUID) của tài khoản khách thuê đã được cấp.'}
-          rules={[
-            { required: true, message: 'Nhập mã tài khoản khách thuê.' },
-            { pattern: accountIdPattern, transform: (value: string) => value.trim(), message: 'Nhập mã UUID hợp lệ.' },
-            {
-              validator: async (_, value?: string) => {
-                if (!profile && profiles.some((item) => item.tenantAccountId === value?.trim().toLowerCase())) {
-                  throw new Error('Tài khoản này đã có hồ sơ. Chọn Sửa hồ sơ trong danh sách.');
-                }
-              },
-            },
-          ]}
-        >
-          <Input readOnly={Boolean(profile)} className="font-mono" spellCheck={false} />
-        </Form.Item>
+        {!profile ? (
+          <section aria-labelledby="tenant-account-heading" className="mb-5 border-b border-slate-200 pb-1">
+            <h3 id="tenant-account-heading" className="mb-3 text-base font-bold text-slate-900">
+              Tài khoản đăng nhập của khách thuê
+            </h3>
+            <Form.Item
+              name="email"
+              label="Email khách thuê"
+              rules={[
+                { required: true, whitespace: true, message: 'Nhập email khách thuê.' },
+                { type: 'email', max: 254, transform: (value: string) => value?.trim(), message: 'Nhập email hợp lệ.' },
+              ]}
+            >
+              <Input type="email" autoComplete="off" maxLength={254} />
+            </Form.Item>
+            <Form.Item
+              name="password"
+              label="Mật khẩu ban đầu"
+              extra="Dùng ít nhất 12 ký tự, tối đa 72 byte UTF-8."
+              rules={[
+                { required: true, whitespace: true, min: 12, message: 'Nhập mật khẩu từ 12 ký tự trở lên.' },
+                {
+                  validator: async (_, value?: string) => {
+                    if (value && new TextEncoder().encode(value).length > 72) {
+                      throw new Error('Mật khẩu tối đa 72 byte UTF-8.');
+                    }
+                  },
+                },
+              ]}
+            >
+              <Input.Password autoComplete="new-password" maxLength={72} />
+            </Form.Item>
+          </section>
+        ) : null}
         <Form.Item
           name="fullName"
           label="Họ và tên"

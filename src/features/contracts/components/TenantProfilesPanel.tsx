@@ -162,7 +162,7 @@ export function TenantProfilesPanel() {
         <EmptyState
           icon={UsersRound}
           title="Chưa có hồ sơ người thuê"
-          description="Thêm hồ sơ cho tài khoản khách thuê đã được cấp để chọn người này khi lập hợp đồng."
+          description="Tạo hồ sơ và tài khoản khách thuê để chọn người này khi lập hợp đồng."
           action={<Button type="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={openCreate}>Thêm hồ sơ</Button>}
         />
       )}
@@ -170,7 +170,6 @@ export function TenantProfilesPanel() {
       {editor ? (
         <TenantProfileDrawer
           profile={editor.profile}
-          profiles={profiles}
           onClose={() => setEditor(null)}
           onSaved={() => {
             void message.success(editor.profile ? 'Đã cập nhật hồ sơ.' : 'Đã thêm hồ sơ người thuê.');
