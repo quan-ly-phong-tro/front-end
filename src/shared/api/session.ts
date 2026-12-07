@@ -1,36 +1,31 @@
-const SESSION_KEY = 'troviet_session';
+import type { Account, LoginResponse } from '@/shared/api/auth';
 
-export const SESSION_EXPIRED_EVENT = 'troviet:session-expired';
+export const SESSION_CHANGED_EVENT = 'troviet:session-changed';
 
 export interface AccessSession {
   readonly accessToken: string;
   readonly expiresAt: number;
+  readonly account: Account;
 }
+
+let session: AccessSession | null = null;
+let version = 0;
 
 export function readSession(): AccessSession | null {
-  try {
-    const raw = window.sessionStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return null;
-    }
-    const value: unknown = JSON.parse(raw);
-    if (typeof value !== 'object' || value === null || !('accessToken' in value) || !('expiresAt' in value)) {
-      return null;
-    }
-    const { accessToken, expiresAt } = value;
-    return typeof accessToken === 'string' && accessToken.length > 0 &&
-      typeof expiresAt === 'number' && Number.isFinite(expiresAt) && expiresAt > Date.now()
-      ? { accessToken, expiresAt }
-      : null;
-  } catch {
-    return null;
-  }
+  return session;
 }
 
-export function storeSession(session: AccessSession | null): void {
-  if (session) {
-    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  } else {
-    window.sessionStorage.removeItem(SESSION_KEY);
-  }
+export function readSessionVersion(): number {
+  return version;
+}
+
+export function storeSession(response: LoginResponse | null): AccessSession | null {
+  version += 1;
+  session = response ? {
+    accessToken: response.accessToken,
+    expiresAt: Date.now() + response.expiresIn * 1000,
+    account: response.account,
+  } : null;
+  window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+  return session;
 }

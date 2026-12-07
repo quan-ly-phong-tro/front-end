@@ -1,4 +1,4 @@
-import { httpClient, LOGIN_ENDPOINT, unwrapApiResponse } from '@/shared/api/httpClient';
+import { httpClient, LOGIN_ENDPOINT, LOGOUT_ENDPOINT, unwrapApiResponse } from '@/shared/api/httpClient';
 import type { ApiResponse, UserRole } from '@/shared/api/types';
 
 export interface Account {
@@ -20,9 +20,9 @@ export interface LoginResponse {
 }
 
 export function login(request: LoginRequest): Promise<LoginResponse> {
-  return unwrapApiResponse(httpClient.post<ApiResponse<LoginResponse>>(LOGIN_ENDPOINT, request));
+  return unwrapApiResponse(httpClient.post<ApiResponse<LoginResponse>>(LOGIN_ENDPOINT, request, { withCredentials: true }));
 }
 
-export function getCurrentAccount(signal: AbortSignal): Promise<Account> {
-  return unwrapApiResponse(httpClient.get<ApiResponse<Account>>('/v1/auth/me', { signal }));
+export function logout(): Promise<null> {
+  return unwrapApiResponse(httpClient.post<ApiResponse<null>>(LOGOUT_ENDPOINT, {}, { withCredentials: true }));
 }

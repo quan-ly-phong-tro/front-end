@@ -47,3 +47,12 @@ export interface SaveTenantProfileRequest {
   readonly cccd: string;
   readonly temporaryResidence: TemporaryResidence | null;
 }
+
+export interface TenantAccountCredentials {
+  readonly email: string;
+  readonly password: string;
+}
+
+export type SaveTenantProfileInput =
+  | { readonly account: TenantAccountCredentials; readonly profile: SaveTenantProfileRequest }
+  | { readonly tenantAccountId: string; readonly profile: SaveTenantProfileRequest };

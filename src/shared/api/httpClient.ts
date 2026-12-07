@@ -1,14 +1,36 @@
 import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiResponse, QueryResultWithSource } from '@/shared/api/types';
-import { readSession, SESSION_EXPIRED_EVENT } from '@/shared/api/session';
+import type { LoginResponse } from '@/shared/api/auth';
+import { readSession, readSessionVersion, storeSession, type AccessSession } from '@/shared/api/session';
 import { ApiClientError, isApiErrorPayload } from '@/shared/utils/error';
 
 const DEFAULT_API_BASE_URL = '/api';
 export const LOGIN_ENDPOINT = '/v1/auth/login';
+export const REFRESH_ENDPOINT = '/v1/auth/refresh';
+export const LOGOUT_ENDPOINT = '/v1/auth/logout';
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL;
 export const IS_MOCK_FALLBACK_ENABLED =
   (import.meta.env.VITE_ENABLE_MOCK_FALLBACK ?? 'true').toLowerCase() !== 'false';
+
+type AuthenticatedRequest = InternalAxiosRequestConfig & {
+  troVietAccountId?: string;
+  troVietRetried?: boolean;
+};
+
+let pendingRefresh: { readonly version: number; readonly promise: Promise<AccessSession | null> } | null = null;
+
+function isSessionEndpoint(url?: string): boolean {
+  return url === LOGIN_ENDPOINT || url === REFRESH_ENDPOINT || url === LOGOUT_ENDPOINT;
+}
+
+function invalidSession(): ApiClientError {
+  return new ApiClientError({
+    message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+    status: 401,
+    code: 'INVALID_REFRESH_TOKEN',
+  });
+}
 
 function createRequestId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -26,34 +48,68 @@ export const httpClient = axios.create({
   },
 });
 
-httpClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const session = readSession();
-  if (session && config.url !== LOGIN_ENDPOINT) {
-    config.headers.Authorization = `Bearer ${session.accessToken}`;
-  }
+export function refreshAccessSession(): Promise<AccessSession | null> {
+  const startedAt = readSessionVersion();
+  if (pendingRefresh?.version === startedAt) return pendingRefresh.promise;
+
+  const request = unwrapApiResponse(
+    httpClient.post<ApiResponse<LoginResponse>>(REFRESH_ENDPOINT, {}, { withCredentials: true }),
+  ).then((response) => (
+    startedAt === readSessionVersion() ? storeSession(response) : readSession()
+  )).catch((error: unknown) => {
+    if (startedAt !== readSessionVersion()) return readSession();
+    if (error instanceof ApiClientError && error.status === 401) return storeSession(null);
+    throw error;
+  }).finally(() => {
+    if (pendingRefresh?.promise === request) pendingRefresh = null;
+  });
+  pendingRefresh = { version: startedAt, promise: request };
+  return request;
+}
+
+httpClient.interceptors.request.use(async (config: AuthenticatedRequest) => {
   config.headers['X-Request-Id'] = createRequestId();
+  if (isSessionEndpoint(config.url)) return config;
+
+  const previous = readSession();
+  const expectedAccountId = config.troVietAccountId ?? previous?.account.id;
+  const current = previous && previous.expiresAt <= Date.now() ? await refreshAccessSession() : previous;
+  if (expectedAccountId && current?.account.id !== expectedAccountId) throw invalidSession();
+  if (current) {
+    config.troVietAccountId = current.account.id;
+    config.headers.Authorization = `Bearer ${current.accessToken}`;
+  }
   return config;
 });
 
 httpClient.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<unknown>) => {
+  async (error: AxiosError<unknown> | ApiClientError) => {
+    if (error instanceof ApiClientError) throw error;
     if (!error.response) {
-      return Promise.reject(
-        new ApiClientError({
-          message: 'Không thể kết nối tới máy chủ API Gateway.',
-          status: 0,
-          code: 'NETWORK_ERROR',
-          isNetworkError: true,
-        }),
-      );
+      throw new ApiClientError({
+        message: 'Không thể kết nối tới máy chủ API Gateway.',
+        status: 0,
+        code: 'NETWORK_ERROR',
+        isNetworkError: true,
+      });
     }
 
     const { status, data } = error.response;
-    const session = readSession();
-    if (status === 401 && session &&
-      error.config?.headers.get('Authorization') === `Bearer ${session.accessToken}`) {
-      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    const request: AuthenticatedRequest | undefined = error.config;
+    const current = readSession();
+    if (status === 401 && request?.troVietAccountId && current?.account.id === request.troVietAccountId
+        && !isSessionEndpoint(request.url)) {
+      const usedCurrentToken = request.headers.get('Authorization') === `Bearer ${current.accessToken}`;
+      if (!request.troVietRetried) {
+        const refreshed = usedCurrentToken ? await refreshAccessSession() : readSession();
+        if (refreshed?.account.id === request.troVietAccountId) {
+          request.troVietRetried = true;
+          return httpClient.request(request);
+        }
+        throw invalidSession();
+      }
+      if (usedCurrentToken) storeSession(null);
     }
     const payload = isApiErrorPayload(data) ? data : undefined;
 
