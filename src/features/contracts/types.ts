@@ -1,20 +1,49 @@
-export type ContractStatus = 'ACTIVE' | 'EXPIRING_SOON' | 'TERMINATED';
-export type TemporaryResidenceStatus = 'REGISTERED' | 'PENDING' | 'EXPIRING';
+export interface CreateContractRequest {
+  readonly roomId: string;
+  readonly tenantAccountId: string;
+  readonly tenantName: string;
+  readonly startsOn: string;
+  readonly deposit: number;
+}
 
-export interface RentalContract {
+export interface RentalContract extends CreateContractRequest {
   readonly id: string;
-  readonly contractCode: string;
-  readonly roomCode: string;
-  readonly houseName: string;
-  readonly tenantFullName: string;
-  readonly tenantPhone: string;
-  readonly tenantCccd: string;
-  readonly occupantCount: number;
-  readonly startDate: string;
-  readonly endDate: string;
-  readonly monthlyRentVnd: number;
-  readonly depositVnd: number;
-  readonly status: ContractStatus;
-  readonly residenceStatus: TemporaryResidenceStatus;
-  readonly residenceCode: string | null;
+  readonly monthlyRent: number | null;
+}
+
+export interface ContractRoom {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly monthlyRent: number;
+}
+
+export interface CreateContractRoomRequest {
+  readonly code: string;
+  readonly name: string;
+  readonly monthlyRent: number;
+  readonly electricityUnitPrice: number;
+  readonly waterUnitPrice: number;
+}
+
+export interface TemporaryResidence {
+  readonly address: string;
+  readonly startsOn: string;
+  readonly endsOn: string | null;
+}
+
+export interface TenantProfile {
+  readonly id: string;
+  readonly tenantAccountId: string;
+  readonly fullName: string;
+  readonly phone: string | null;
+  readonly cccd: string | null;
+  readonly temporaryResidence: TemporaryResidence | null;
+}
+
+export interface SaveTenantProfileRequest {
+  readonly fullName: string;
+  readonly phone: string;
+  readonly cccd: string;
+  readonly temporaryResidence: TemporaryResidence | null;
 }

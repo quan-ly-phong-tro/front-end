@@ -39,7 +39,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   {
     path: '/contracts',
     label: 'Khách & Hợp đồng',
-    shortHint: 'Hồ sơ khách, tạm trú & thanh lý',
+    shortHint: 'Hồ sơ người thuê, tạm trú & hợp đồng',
     icon: FileSignature,
   },
   {
