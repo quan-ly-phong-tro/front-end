@@ -1,23 +1,22 @@
 name: Frontend CI and Docker
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize]
-  pull_request_target:
-    branches: [main]
-    types: [closed]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  SOURCE_SHA: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.merge_commit_sha || github.sha }}
+  SOURCE_SHA: ${{ github.sha }}
 
 jobs:
   check:
-    if: github.event_name == 'pull_request' || github.event.pull_request.merged == true || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Check out frontend
@@ -39,7 +38,7 @@ jobs:
 
   publish-image:
     needs: check
-    if: (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     concurrency:
       group: ghcr-publish-main

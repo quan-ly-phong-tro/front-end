@@ -1,143 +1,42 @@
-import type { ApiResponse, QueryResultWithSource } from '@/shared/api/types';
-import {
-  fetchWithMockFallback,
-  httpClient,
-  unwrapApiResponse,
-} from '@/shared/api/httpClient';
-import type { RentalContract } from '@/features/contracts/types';
+import type { ApiResponse } from '@/shared/api/types';
+import { httpClient, unwrapApiResponse } from '@/shared/api/httpClient';
+import type {
+  ContractRoom,
+  CreateContractRequest,
+  CreateContractRoomRequest,
+  RentalContract,
+  SaveTenantProfileRequest,
+  TenantProfile,
+} from '@/features/contracts/types';
 
-function buildMockContracts(): readonly RentalContract[] {
-  return [
-    {
-      id: 'ct-01',
-      contractCode: 'HD-2026-014',
-      roomCode: 'P.101',
-      houseName: 'Khu trọ An Phú Residence',
-      tenantFullName: 'Nguyễn Thanh Tùng',
-      tenantPhone: '0912345678',
-      tenantCccd: '079098004512',
-      occupantCount: 2,
-      startDate: '2026-01-15',
-      endDate: '2027-01-14',
-      monthlyRentVnd: 4_200_000,
-      depositVnd: 4_200_000,
-      status: 'ACTIVE',
-      residenceStatus: 'REGISTERED',
-      residenceCode: 'CT01-TDUC-8821',
-    },
-    {
-      id: 'ct-02',
-      contractCode: 'HD-2026-019',
-      roomCode: 'P.103',
-      houseName: 'Khu trọ An Phú Residence',
-      tenantFullName: 'Trần Ngọc Mai',
-      tenantPhone: '0938221409',
-      tenantCccd: '079199018423',
-      occupantCount: 2,
-      startDate: '2025-12-10',
-      endDate: '2026-12-09',
-      monthlyRentVnd: 4_500_000,
-      depositVnd: 4_500_000,
-      status: 'EXPIRING_SOON',
-      residenceStatus: 'REGISTERED',
-      residenceCode: 'CT01-TDUC-7910',
-    },
-    {
-      id: 'ct-03',
-      contractCode: 'HD-2026-028',
-      roomCode: 'P.104',
-      houseName: 'Khu trọ An Phú Residence',
-      tenantFullName: 'Phạm Hữu Tín',
-      tenantPhone: '0976114820',
-      tenantCccd: '052097009124',
-      occupantCount: 1,
-      startDate: '2026-11-18',
-      endDate: '2027-11-17',
-      monthlyRentVnd: 4_200_000,
-      depositVnd: 4_200_000,
-      status: 'ACTIVE',
-      residenceStatus: 'PENDING',
-      residenceCode: null,
-    },
-    {
-      id: 'ct-04',
-      contractCode: 'HD-2026-021',
-      roomCode: 'P.204',
-      houseName: 'Khu trọ An Phú Residence',
-      tenantFullName: 'Lê Quốc Bảo',
-      tenantPhone: '0971884312',
-      tenantCccd: '079096012309',
-      occupantCount: 2,
-      startDate: '2026-04-01',
-      endDate: '2027-03-31',
-      monthlyRentVnd: 5_000_000,
-      depositVnd: 5_000_000,
-      status: 'ACTIVE',
-      residenceStatus: 'REGISTERED',
-      residenceCode: 'CT01-TDUC-9045',
-    },
-    {
-      id: 'ct-05',
-      contractCode: 'HD-2025-088',
-      roomCode: 'P.208',
-      houseName: 'Nhà trọ Xanh Bình Thạnh',
-      tenantFullName: 'Ngô Thị Khánh Linh',
-      tenantPhone: '0945112900',
-      tenantCccd: '075198007631',
-      occupantCount: 2,
-      startDate: '2025-12-05',
-      endDate: '2026-12-04',
-      monthlyRentVnd: 4_300_000,
-      depositVnd: 4_300_000,
-      status: 'EXPIRING_SOON',
-      residenceStatus: 'EXPIRING',
-      residenceCode: 'CT01-BTH-5112',
-    },
-    {
-      id: 'ct-06',
-      contractCode: 'HD-2025-074',
-      roomCode: 'P.302',
-      houseName: 'Khu căn hộ mini Gò Vấp',
-      tenantFullName: 'Đặng Văn Cường',
-      tenantPhone: '0969503118',
-      tenantCccd: '038095003917',
-      occupantCount: 2,
-      startDate: '2026-06-01',
-      endDate: '2027-05-31',
-      monthlyRentVnd: 3_900_000,
-      depositVnd: 3_900_000,
-      status: 'ACTIVE',
-      residenceStatus: 'PENDING',
-      residenceCode: null,
-    },
-    {
-      id: 'ct-07',
-      contractCode: 'HD-2025-041',
-      roomCode: 'P.102',
-      houseName: 'Khu trọ An Phú Residence',
-      tenantFullName: 'Bùi Thị Mỹ Duyên',
-      tenantPhone: '0909334120',
-      tenantCccd: '083197006501',
-      occupantCount: 1,
-      startDate: '2025-10-01',
-      endDate: '2026-10-31',
-      monthlyRentVnd: 3_800_000,
-      depositVnd: 3_800_000,
-      status: 'TERMINATED',
-      residenceStatus: 'REGISTERED',
-      residenceCode: 'CT01-TDUC-6401',
-    },
-  ];
+export function fetchContracts(signal: AbortSignal) {
+  return unwrapApiResponse(
+    httpClient.get<ApiResponse<readonly RentalContract[]>>('/v1/contracts', { signal }),
+  );
 }
 
-export async function fetchContracts(): Promise<
-  QueryResultWithSource<readonly RentalContract[]>
-> {
-  return fetchWithMockFallback(
-    () =>
-      unwrapApiResponse(
-        httpClient.get<ApiResponse<readonly RentalContract[]>>('/v1/contracts'),
-      ),
-    buildMockContracts,
+export function fetchContractRooms(signal: AbortSignal) {
+  return unwrapApiResponse(
+    httpClient.get<ApiResponse<readonly ContractRoom[]>>('/v1/rooms', { signal }),
   );
+}
+
+export function createContractRoom(request: CreateContractRoomRequest) {
+  return unwrapApiResponse(httpClient.post<ApiResponse<ContractRoom>>('/v1/rooms', request));
+}
+
+export function fetchTenantProfiles(signal: AbortSignal) {
+  return unwrapApiResponse(
+    httpClient.get<ApiResponse<readonly TenantProfile[]>>('/v1/tenant-profiles', { signal }),
+  );
+}
+
+export function saveTenantProfile(tenantAccountId: string, request: SaveTenantProfileRequest) {
+  return unwrapApiResponse(
+    httpClient.put<ApiResponse<TenantProfile>>(`/v1/tenant-profiles/${tenantAccountId}`, request),
+  );
+}
+
+export function createContract(request: CreateContractRequest) {
+  return unwrapApiResponse(httpClient.post<ApiResponse<RentalContract>>('/v1/contracts', request));
 }
