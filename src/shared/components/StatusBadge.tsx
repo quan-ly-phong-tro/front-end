@@ -12,23 +12,23 @@ interface StatusBadgeProps {
 }
 
 const toneStyles: Record<StatusTone, string> = {
-  success: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
-  info: 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]',
-  warning: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
-  danger: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
-  neutral: 'bg-slate-100 text-slate-700 border-slate-200',
+  success: 'bg-status-success-bg text-status-success-fg border-status-success-border',
+  info: 'bg-status-info-bg text-status-info-fg border-status-info-border',
+  warning: 'bg-status-warning-bg text-status-warning-fg border-status-warning-border',
+  danger: 'bg-status-danger-bg text-status-danger-fg border-status-danger-border',
+  neutral: 'bg-status-neutral-bg text-status-neutral-fg border-status-neutral-border',
 };
 
 const dotStyles: Record<StatusTone, string> = {
-  success: 'bg-[#047857]',
-  info: 'bg-[#0369A1]',
-  warning: 'bg-[#B45309]',
-  danger: 'bg-[#B91C1C]',
-  neutral: 'bg-slate-500',
+  success: 'bg-status-success-fg',
+  info: 'bg-status-info-fg',
+  warning: 'bg-status-warning-fg',
+  danger: 'bg-status-danger-fg',
+  neutral: 'bg-status-neutral-fg',
 };
 
 /**
- * StatusBadge tuân thủ WCAG AA (>=4.5:1) và không bao giờ chỉ dựa vào màu sắc:
+ * StatusBadge tuân thủ WCAG AA (>=4.5:1) trên cả giao diện sáng và tối,
  * luôn hiển thị nhãn tiếng Việt rõ ràng kèm icon Lucide hoặc dot indicator.
  */
 export function StatusBadge({

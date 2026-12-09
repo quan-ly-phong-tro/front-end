@@ -13,11 +13,11 @@ interface MoneyTextProps {
 }
 
 const toneClasses: Record<MoneyTone, string> = {
-  default: 'text-slate-900',
-  brand: 'text-teal-700',
-  positive: 'text-emerald-700',
-  negative: 'text-red-700',
-  muted: 'text-slate-500',
+  default: 'text-ink-primary',
+  brand: 'text-brand-text',
+  positive: 'text-status-success-fg',
+  negative: 'text-status-danger-fg',
+  muted: 'text-ink-muted',
 };
 
 const sizeClasses: Record<MoneySize, string> = {

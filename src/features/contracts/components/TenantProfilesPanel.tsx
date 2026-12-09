@@ -36,8 +36,8 @@ export function TenantProfilesPanel() {
       width: screens.sm ? 205 : undefined,
       render: (name: string, profile) => (
         <div className="space-y-1">
-          <div className="font-semibold text-slate-900">{name}</div>
-          <div className="space-y-0.5 text-xs text-slate-600 sm:hidden">
+          <div className="font-semibold text-ink-primary">{name}</div>
+          <div className="space-y-0.5 text-xs text-ink-secondary sm:hidden">
             {profile.phone ? <div className="font-mono tv-tabular">{formatPhoneVn(profile.phone)}</div> : null}
             {profile.cccd ? <div>CCCD <span className="font-mono tv-tabular">{maskCccd(profile.cccd)}</span></div> : null}
             <div>{profile.temporaryResidence ? 'Đã ghi nhận tạm trú' : 'Chưa bổ sung tạm trú'}</div>
@@ -51,7 +51,7 @@ export function TenantProfilesPanel() {
       dataIndex: 'phone',
       width: 145,
       render: (phone: string | null) => (
-        <span className="font-mono text-xs text-slate-700 tv-tabular">{phone ? formatPhoneVn(phone) : '—'}</span>
+        <span className="font-mono text-xs text-ink-secondary tv-tabular">{phone ? formatPhoneVn(phone) : '—'}</span>
       ),
     },
     {
@@ -60,7 +60,7 @@ export function TenantProfilesPanel() {
       dataIndex: 'cccd',
       width: 145,
       render: (cccd: string | null) => (
-        <span className="whitespace-nowrap font-mono text-xs text-slate-700 tv-tabular">{cccd ? maskCccd(cccd) : '—'}</span>
+        <span className="whitespace-nowrap font-mono text-xs text-ink-secondary tv-tabular">{cccd ? maskCccd(cccd) : '—'}</span>
       ),
     },
     {
@@ -73,8 +73,8 @@ export function TenantProfilesPanel() {
         return residence ? (
           <div className="space-y-1">
             <StatusBadge label="Đã ghi nhận" tone="success" icon={ClipboardCheck} size="sm" />
-            <div className="break-words text-sm text-slate-700">{residence.address}</div>
-            <div className="font-mono text-xs text-slate-600 tv-tabular">
+            <div className="break-words text-sm text-ink-secondary">{residence.address}</div>
+            <div className="font-mono text-xs text-ink-muted tv-tabular">
               {formatDate(residence.startsOn)}
               {residence.endsOn ? ` – ${formatDate(residence.endsOn)}` : ''}
             </div>
@@ -120,10 +120,10 @@ export function TenantProfilesPanel() {
     <div className="space-y-4">
       {profiles.length ? (
         <div className="tv-card overflow-hidden">
-          <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
             <Input
               aria-label="Tìm hồ sơ người thuê"
-              prefix={<Search className="h-4 w-4 text-slate-500" aria-hidden="true" />}
+              prefix={<Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />}
               placeholder="Tìm theo tên hoặc số điện thoại"
               allowClear
               value={search}
@@ -131,7 +131,7 @@ export function TenantProfilesPanel() {
               className="w-full sm:max-w-xs"
             />
             <div className="flex items-center justify-between gap-3">
-              <span className="whitespace-nowrap text-sm text-slate-600">{filtered.length} hồ sơ</span>
+              <span className="whitespace-nowrap text-sm text-ink-secondary">{filtered.length} hồ sơ</span>
               <Button type="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={openCreate}>
                 Thêm hồ sơ
               </Button>

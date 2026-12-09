@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { App as AntdApp, Button, Drawer, Form, Input, InputNumber, Modal, Segmented, Select } from 'antd';
+import { useSearchParams } from 'react-router';
 import {
   Building2,
   CheckCircle2,
@@ -49,13 +50,19 @@ export function RoomsPage() {
   const { canManageOperations } = useRole();
   const { data: result, isLoading } = useRoomsOverview();
 
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get('q') ?? '';
   const [activeTab, setActiveTab] = useState<RoomTabView>('GRID');
   const [selectedHouseId, setSelectedHouseId] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<RoomStatus | 'ALL'>('ALL');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [inspectingRoom, setInspectingRoom] = useState<RoomItem | null>(null);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [form] = Form.useForm<CreateRoomFormValues>();
+
+  useEffect(() => {
+    setSearchTerm(initialQuery);
+  }, [initialQuery]);
 
   const debouncedSearch = useDebounce(searchTerm, 220);
 
@@ -156,10 +163,10 @@ export function RoomsPage() {
                       className={cn(
                         'flex h-10 w-10 items-center justify-center rounded-xl ring-1',
                         isElectric
-                          ? 'bg-amber-50 text-amber-700 ring-amber-200'
+                          ? 'bg-status-warning-bg text-status-warning-fg ring-status-warning-border'
                           : isWater
-                            ? 'bg-sky-50 text-sky-700 ring-sky-200'
-                            : 'bg-teal-50 text-teal-700 ring-teal-200',
+                            ? 'bg-status-info-bg text-status-info-fg ring-status-info-border'
+                            : 'bg-brand-soft text-brand-text ring-brand-ring',
                       )}
                     >
                       {isElectric ? (
@@ -176,15 +183,15 @@ export function RoomsPage() {
                       size="sm"
                     />
                   </div>
-                  <h2 className="mt-4 mb-1 text-base font-bold text-slate-900">
+                  <h2 className="mt-4 mb-1 text-base font-bold text-ink-primary">
                     {tariff.name}
                   </h2>
-                  <p className="m-0 text-xs text-slate-600">{tariff.note}</p>
+                  <p className="m-0 text-xs text-ink-secondary">{tariff.note}</p>
                 </div>
 
-                <div className="mt-5 flex items-baseline justify-between border-t border-slate-100 pt-3.5">
+                <div className="mt-5 flex items-baseline justify-between border-t border-line pt-3.5">
                   <MoneyText amount={tariff.unitPriceVnd} size="lg" tone="brand" />
-                  <span className="text-xs font-semibold text-slate-500">
+                  <span className="text-xs font-semibold text-ink-muted">
                     / {tariff.unitLabel}
                   </span>
                 </div>
@@ -211,21 +218,21 @@ export function RoomsPage() {
                   className={cn(
                     'tv-card-interactive p-4 text-left',
                     isSelected
-                      ? 'border-teal-600 bg-teal-50/45 ring-1 ring-teal-600/30'
+                      ? 'border-brand-700 bg-brand-soft ring-1 ring-brand-ring dark:border-brand-400'
                       : '',
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-slate-900">
+                      <div className="truncate text-sm font-bold text-ink-primary">
                         {house.name}
                       </div>
-                      <div className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                      <div className="mt-1 flex items-center gap-1 text-xs text-ink-muted">
                         <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span className="truncate">{house.address}</span>
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-800">
+                    <span className="shrink-0 rounded-lg bg-surface-subtle px-2 py-1 font-mono text-xs font-bold text-ink-primary ring-1 ring-line">
                       {house.occupiedRooms}/{house.totalRooms}
                     </span>
                   </div>
@@ -242,7 +249,7 @@ export function RoomsPage() {
                 onChange={(event) => setSearchTerm(event.target.value)}
                 allowClear
                 placeholder="Tìm mã phòng (P.101) hoặc tên khách thuê..."
-                prefix={<Search className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+                prefix={<Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />}
                 className="w-full sm:max-w-xs"
               />
               <Select<RoomStatus | 'ALL'>
@@ -260,14 +267,14 @@ export function RoomsPage() {
               />
             </div>
 
-            <div className="text-xs font-medium text-slate-500">
-              Hiển thị <strong className="font-mono text-slate-900">{filteredRooms.length}</strong>{' '}
+            <div className="text-xs font-medium text-ink-muted">
+              Hiển thị <strong className="font-mono text-ink-primary">{filteredRooms.length}</strong>{' '}
               phòng
               {selectedHouseId !== 'ALL' ? (
                 <button
                   type="button"
                   onClick={() => setSelectedHouseId('ALL')}
-                  className="ml-2 font-semibold text-teal-700 hover:underline"
+                  className="ml-2 font-semibold text-brand-text hover:underline"
                 >
                   Xem tất cả khu
                 </button>
@@ -298,10 +305,10 @@ export function RoomsPage() {
               {roomsByFloor.map(([floor, rooms]) => (
                 <section key={floor} aria-label={`Tầng ${floor}`}>
                   <div className="mb-3 flex items-center gap-2.5">
-                    <h2 className="m-0 text-sm font-bold uppercase tracking-wider text-slate-700">
+                    <h2 className="m-0 text-sm font-bold uppercase tracking-wider text-ink-secondary">
                       Tầng {floor}
                     </h2>
-                    <span className="rounded-full bg-slate-200/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                    <span className="rounded-full bg-status-neutral-bg px-2 py-0.5 font-mono text-[11px] font-semibold text-status-neutral-fg">
                       {rooms.length} phòng
                     </span>
                   </div>
@@ -319,10 +326,10 @@ export function RoomsPage() {
                           <div>
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <div className="font-mono text-lg font-extrabold tracking-tight text-slate-900">
+                                <div className="font-mono text-lg font-extrabold tracking-tight text-ink-primary">
                                   {room.code}
                                 </div>
-                                <div className="text-[11px] font-medium text-slate-500">
+                                <div className="text-[11px] font-medium text-ink-muted">
                                   {room.areaSqm} m² • {room.houseName}
                                 </div>
                               </div>
@@ -334,13 +341,13 @@ export function RoomsPage() {
                               />
                             </div>
 
-                            <div className="mt-4 min-h-[42px] rounded-lg bg-slate-50 px-3 py-2">
+                            <div className="mt-4 min-h-[42px] rounded-lg bg-surface-subtle px-3 py-2">
                               {room.primaryTenantName ? (
                                 <>
-                                  <div className="truncate text-xs font-semibold text-slate-900">
+                                  <div className="truncate text-xs font-semibold text-ink-primary">
                                     {room.primaryTenantName}
                                   </div>
-                                  <div className="mt-0.5 flex items-center justify-between text-[11px] text-slate-500">
+                                  <div className="mt-0.5 flex items-center justify-between text-[11px] text-ink-muted">
                                     <span className="font-mono">
                                       {room.primaryTenantPhone
                                         ? formatPhoneVn(room.primaryTenantPhone)
@@ -353,7 +360,7 @@ export function RoomsPage() {
                                   </div>
                                 </>
                               ) : (
-                                <div className="flex h-full items-center text-xs text-slate-500">
+                                <div className="flex h-full items-center text-xs text-ink-muted">
                                   {room.status === 'MAINTENANCE'
                                     ? 'Đang sửa chữa thiết bị vệ sinh'
                                     : 'Sẵn sàng đón khách thuê mới'}
@@ -362,15 +369,15 @@ export function RoomsPage() {
                             </div>
                           </div>
 
-                          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                          <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
                             <MoneyText amount={room.baseRentVnd} size="md" tone="brand" />
-                            <div className="flex items-center gap-2.5 font-mono text-[11px] text-slate-500">
+                            <div className="flex items-center gap-2.5 font-mono text-[11px] text-ink-muted">
                               <span className="inline-flex items-center gap-0.5">
-                                <Zap className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                                <Zap className="h-3 w-3 text-status-warning-fg" aria-hidden="true" />
                                 {room.lastElectricReading}
                               </span>
                               <span className="inline-flex items-center gap-0.5">
-                                <Droplets className="h-3 w-3 text-sky-600" aria-hidden="true" />
+                                <Droplets className="h-3 w-3 text-status-info-fg" aria-hidden="true" />
                                 {room.lastWaterReading}
                               </span>
                             </div>
@@ -391,7 +398,7 @@ export function RoomsPage() {
         title={
           inspectingRoom ? (
             <div className="flex items-center gap-2.5">
-              <span className="font-mono text-base font-extrabold text-slate-900">
+              <span className="font-mono text-base font-extrabold text-ink-primary">
                 {inspectingRoom.code}
               </span>
               <StatusBadge
@@ -408,42 +415,42 @@ export function RoomsPage() {
       >
         {inspectingRoom ? (
           <div className="space-y-5">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="text-xs font-medium text-slate-500">
+            <div className="rounded-xl border border-line bg-surface-subtle p-4">
+              <div className="text-xs font-medium text-ink-muted">
                 {inspectingRoom.houseName} • Tầng {inspectingRoom.floor}
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div>
-                  <div className="text-xs text-slate-500">Giá thuê cơ bản</div>
+                  <div className="text-xs text-ink-muted">Giá thuê cơ bản</div>
                   <MoneyText amount={inspectingRoom.baseRentVnd} size="lg" tone="brand" />
                 </div>
                 <div>
-                  <div className="text-xs text-slate-500">Tiền cọc tiêu chuẩn</div>
+                  <div className="text-xs text-ink-muted">Tiền cọc tiêu chuẩn</div>
                   <MoneyText amount={inspectingRoom.depositVnd} size="lg" />
                 </div>
               </div>
             </div>
 
             <div>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Chỉ số công tơ kỳ gần nhất
               </h3>
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-3">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
+                <div className="rounded-xl border border-status-warning-border bg-status-warning-bg p-3">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-status-warning-fg">
                     <Zap className="h-3.5 w-3.5" aria-hidden="true" />
                     Đồng hồ điện
                   </div>
-                  <div className="mt-1 font-mono text-lg font-bold text-slate-900">
+                  <div className="mt-1 font-mono text-lg font-bold text-ink-primary">
                     {inspectingRoom.lastElectricReading} kWh
                   </div>
                 </div>
-                <div className="rounded-xl border border-sky-200/80 bg-sky-50/60 p-3">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-sky-800">
+                <div className="rounded-xl border border-status-info-border bg-status-info-bg p-3">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-status-info-fg">
                     <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
                     Đồng hồ nước
                   </div>
-                  <div className="mt-1 font-mono text-lg font-bold text-slate-900">
+                  <div className="mt-1 font-mono text-lg font-bold text-ink-primary">
                     {inspectingRoom.lastWaterReading} m³
                   </div>
                 </div>
@@ -451,14 +458,14 @@ export function RoomsPage() {
             </div>
 
             <div>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Tiện nghi trong phòng
               </h3>
               <div className="flex flex-wrap gap-2">
                 {inspectingRoom.amenities.map((amenity) => (
                   <span
                     key={amenity}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+                    className="rounded-lg border border-line bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink-secondary"
                   >
                     {amenity}
                   </span>

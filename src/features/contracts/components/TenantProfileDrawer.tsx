@@ -100,8 +100,8 @@ export function TenantProfileDrawer({ profile, onClose, onSaved }: TenantProfile
         }}
       >
         {!profile ? (
-          <section aria-labelledby="tenant-account-heading" className="mb-5 border-b border-slate-200 pb-1">
-            <h3 id="tenant-account-heading" className="mb-3 text-base font-bold text-slate-900">
+          <section aria-labelledby="tenant-account-heading" className="mb-5 border-b border-line pb-1">
+            <h3 id="tenant-account-heading" className="mb-3 text-base font-bold text-ink-primary">
               Tài khoản đăng nhập của khách thuê
             </h3>
             <Form.Item
@@ -160,8 +160,8 @@ export function TenantProfileDrawer({ profile, onClose, onSaved }: TenantProfile
           </Form.Item>
         </div>
 
-        <section aria-labelledby="tenant-residence-heading" className="mt-1 border-t border-slate-200 pt-5">
-          <h3 id="tenant-residence-heading" className="mb-3 text-base font-bold text-slate-900">
+        <section aria-labelledby="tenant-residence-heading" className="mt-1 border-t border-line pt-5">
+          <h3 id="tenant-residence-heading" className="mb-3 text-base font-bold text-ink-primary">
             Thông tin tạm trú
           </h3>
           <Form.Item name="hasResidence" label="Ghi thông tin tạm trú" valuePropName="checked">
@@ -198,7 +198,7 @@ export function TenantProfileDrawer({ profile, onClose, onSaved }: TenantProfile
               </div>
             </>
           ) : residence ? (
-            <p className="m-0 text-sm text-slate-600">Thông tin tạm trú hiện có sẽ được xóa khi lưu.</p>
+            <p className="m-0 text-sm text-ink-secondary">Thông tin tạm trú hiện có sẽ được xóa khi lưu.</p>
           ) : null}
         </section>
       </Form>

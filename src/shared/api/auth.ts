@@ -1,4 +1,10 @@
-import { httpClient, LOGIN_ENDPOINT, LOGOUT_ENDPOINT, unwrapApiResponse } from '@/shared/api/httpClient';
+import {
+  GOOGLE_LOGIN_ENDPOINT,
+  httpClient,
+  LOGIN_ENDPOINT,
+  LOGOUT_ENDPOINT,
+  unwrapApiResponse,
+} from '@/shared/api/httpClient';
 import type { ApiResponse, UserRole } from '@/shared/api/types';
 
 export interface Account {
@@ -12,6 +18,11 @@ export interface LoginRequest {
   readonly password: string;
 }
 
+export interface GoogleLoginRequest {
+  readonly idToken?: string;
+  readonly accessToken?: string;
+}
+
 export interface LoginResponse {
   readonly accessToken: string;
   readonly tokenType: string;
@@ -20,9 +31,21 @@ export interface LoginResponse {
 }
 
 export function login(request: LoginRequest): Promise<LoginResponse> {
-  return unwrapApiResponse(httpClient.post<ApiResponse<LoginResponse>>(LOGIN_ENDPOINT, request, { withCredentials: true }));
+  return unwrapApiResponse(
+    httpClient.post<ApiResponse<LoginResponse>>(LOGIN_ENDPOINT, request, { withCredentials: true }),
+  );
+}
+
+export function loginWithGoogle(request: GoogleLoginRequest): Promise<LoginResponse> {
+  return unwrapApiResponse(
+    httpClient.post<ApiResponse<LoginResponse>>(GOOGLE_LOGIN_ENDPOINT, request, {
+      withCredentials: true,
+    }),
+  );
 }
 
 export function logout(): Promise<null> {
-  return unwrapApiResponse(httpClient.post<ApiResponse<null>>(LOGOUT_ENDPOINT, {}, { withCredentials: true }));
+  return unwrapApiResponse(
+    httpClient.post<ApiResponse<null>>(LOGOUT_ENDPOINT, {}, { withCredentials: true }),
+  );
 }

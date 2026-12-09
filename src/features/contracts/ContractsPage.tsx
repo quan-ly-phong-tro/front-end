@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, App, Button, Input, Table, Tabs, type TableColumnsType } from 'antd';
 import { FileSignature, Plus, Search } from 'lucide-react';
+import { useSearchParams } from 'react-router';
 import { CreateContractModal } from '@/features/contracts/components/CreateContractModal';
 import { TenantProfilesPanel } from '@/features/contracts/components/TenantProfilesPanel';
 import { useContractRooms, useContracts } from '@/features/contracts/hooks';
@@ -20,7 +21,13 @@ interface ContractListProps {
 function ContractList({ onCreate }: ContractListProps) {
   const contractsQuery = useContracts();
   const roomsQuery = useContractRooms(Boolean(onCreate));
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get('q') ?? '';
+  const [search, setSearch] = useState(initialQuery);
+
+  useEffect(() => {
+    setSearch(initialQuery);
+  }, [initialQuery]);
   const contracts = contractsQuery.data ?? [];
   const roomsById = new Map(roomsQuery.data?.map((room) => [room.id, room]));
   const searchText = search.trim().toLocaleLowerCase('vi');
@@ -40,15 +47,15 @@ function ContractList({ onCreate }: ContractListProps) {
         const room = roomsById.get(contract.roomId);
         return (
           <div>
-            <div className="font-mono text-xs font-bold text-teal-800 tv-tabular" title={contract.id}>
+            <div className="font-mono text-xs font-bold text-brand-text tv-tabular" title={contract.id}>
               {contract.id.slice(0, 8).toUpperCase()}
             </div>
             {room ? (
-              <div className="mt-1 text-sm text-slate-700">
-                <span className="font-mono font-semibold tv-tabular">{room.code}</span> · {room.name}
+              <div className="mt-1 text-sm text-ink-secondary">
+                <span className="font-mono font-semibold text-ink-primary tv-tabular">{room.code}</span> · {room.name}
               </div>
             ) : (
-              <div className="mt-1 font-mono text-xs text-slate-600 tv-tabular" title={contract.roomId}>
+              <div className="mt-1 font-mono text-xs text-ink-muted tv-tabular" title={contract.roomId}>
                 Phòng {contract.roomId.slice(0, 8).toUpperCase()}
               </div>
             )}
@@ -60,14 +67,14 @@ function ContractList({ onCreate }: ContractListProps) {
       title: 'Người thuê',
       dataIndex: 'tenantName',
       width: 200,
-      render: (name: string) => <span className="font-semibold text-slate-900">{name}</span>,
+      render: (name: string) => <span className="font-semibold text-ink-primary">{name}</span>,
     },
     {
       title: 'Ngày bắt đầu',
       dataIndex: 'startsOn',
       width: 150,
       render: (date: string) => (
-        <span className="font-mono text-xs text-slate-700 tv-tabular">{formatDate(date)}</span>
+        <span className="font-mono text-xs text-ink-secondary tv-tabular">{formatDate(date)}</span>
       ),
     },
     {
@@ -115,10 +122,10 @@ function ContractList({ onCreate }: ContractListProps) {
 
   return (
     <div className="tv-card overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
         <Input
           aria-label="Tìm hợp đồng"
-          prefix={<Search className="h-4 w-4 text-slate-500" aria-hidden="true" />}
+          prefix={<Search className="h-4 w-4 text-ink-muted" aria-hidden="true" />}
           placeholder="Tìm mã hợp đồng, phòng hoặc tên người thuê"
           allowClear
           value={search}
@@ -126,7 +133,7 @@ function ContractList({ onCreate }: ContractListProps) {
           className="w-full sm:max-w-sm"
         />
         <div className="flex items-center justify-between gap-3">
-          <span className="whitespace-nowrap text-sm text-slate-600">{filtered.length} hợp đồng</span>
+          <span className="whitespace-nowrap text-sm text-ink-secondary">{filtered.length} hợp đồng</span>
           {onCreate ? (
             <Button type="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={onCreate}>
               Lập hợp đồng mới

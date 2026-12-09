@@ -178,15 +178,15 @@ export function BillsPage() {
       render: (_, record) => (
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-bold text-teal-800">
+            <span className="font-mono text-xs font-bold text-brand-text">
               {record.roomCode}
             </span>
-            <span className="text-xs text-slate-400">{record.billCode}</span>
+            <span className="text-xs text-ink-muted">{record.billCode}</span>
           </div>
-          <div className="mt-0.5 text-sm font-semibold text-slate-900">
+          <div className="mt-0.5 text-sm font-semibold text-ink-primary">
             {record.tenantName}
           </div>
-          <div className="text-[11px] text-slate-500">{record.houseName}</div>
+          <div className="text-[11px] text-ink-muted">{record.houseName}</div>
         </div>
       ),
     },
@@ -200,7 +200,7 @@ export function BillsPage() {
           <div>
             <MoneyText amount={record.roomRentVnd} size="sm" />
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[11px] text-ink-muted">
             + DV: <MoneyText amount={record.fixedServiceFeeVnd} size="sm" tone="muted" />
           </div>
         </div>
@@ -209,7 +209,7 @@ export function BillsPage() {
     {
       title: (
         <span className="inline-flex items-center gap-1">
-          <Zap className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+          <Zap className="h-3.5 w-3.5 text-status-warning-fg" aria-hidden="true" />
           Điện (kWh)
         </span>
       ),
@@ -221,7 +221,7 @@ export function BillsPage() {
         return (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className="text-slate-500">{record.electricOld} →</span>
+              <span className="text-ink-muted">{record.electricOld} →</span>
               {editable ? (
                 <InputNumber
                   size="small"
@@ -232,10 +232,10 @@ export function BillsPage() {
                   className="w-20 font-mono"
                 />
               ) : (
-                <span className="font-semibold text-slate-900">{record.electricNew}</span>
+                <span className="font-semibold text-ink-primary">{record.electricNew}</span>
               )}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-ink-muted">
               {calc.electricUsage} kWh • <MoneyText amount={calc.electricCostVnd} size="sm" tone="muted" />
             </div>
           </div>
@@ -245,7 +245,7 @@ export function BillsPage() {
     {
       title: (
         <span className="inline-flex items-center gap-1">
-          <Droplets className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
+          <Droplets className="h-3.5 w-3.5 text-status-info-fg" aria-hidden="true" />
           Nước (m³)
         </span>
       ),
@@ -257,7 +257,7 @@ export function BillsPage() {
         return (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className="text-slate-500">{record.waterOld} →</span>
+              <span className="text-ink-muted">{record.waterOld} →</span>
               {editable ? (
                 <InputNumber
                   size="small"
@@ -268,10 +268,10 @@ export function BillsPage() {
                   className="w-16 font-mono"
                 />
               ) : (
-                <span className="font-semibold text-slate-900">{record.waterNew}</span>
+                <span className="font-semibold text-ink-primary">{record.waterNew}</span>
               )}
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-ink-muted">
               {calc.waterUsage} m³ • <MoneyText amount={calc.waterCostVnd} size="sm" tone="muted" />
             </div>
           </div>
@@ -290,7 +290,7 @@ export function BillsPage() {
             <div>
               <MoneyText amount={calc.grandTotalVnd} size="md" tone="brand" />
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[11px] text-ink-muted">
               Hạn: <span className="font-mono">{formatDate(record.dueDate)}</span>
             </div>
           </div>
@@ -314,7 +314,7 @@ export function BillsPage() {
       width: 135,
       render: (_, record) =>
         record.status === 'PAID' ? (
-          <span className="text-xs font-semibold text-emerald-700">Hoàn tất</span>
+          <span className="text-xs font-semibold text-status-success-fg">Hoàn tất</span>
         ) : (
           <Button
             type="primary"
@@ -363,7 +363,7 @@ export function BillsPage() {
       {/* Financial Summary Bar */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="tv-card p-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Tổng phát sinh {formatBillingPeriod(month, year)}
           </div>
           <div className="mt-2">
@@ -371,7 +371,7 @@ export function BillsPage() {
           </div>
         </div>
         <div className="tv-card p-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Đã thu thực tế
           </div>
           <div className="mt-2">
@@ -379,7 +379,7 @@ export function BillsPage() {
           </div>
         </div>
         <div className="tv-card p-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Còn phải thu
           </div>
           <div className="mt-2">
@@ -391,14 +391,14 @@ export function BillsPage() {
           </div>
         </div>
         <div className="tv-card p-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Phòng chờ chốt số / chưa thu
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-mono text-2xl font-bold text-slate-900 tv-tabular">
+            <span className="font-mono text-2xl font-bold text-ink-primary tv-tabular">
               {totals.draftCount}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-ink-muted">
               chờ chốt • {totals.unpaidCount} chưa thanh toán
             </span>
           </div>
@@ -410,7 +410,7 @@ export function BillsPage() {
         <DataTableSkeleton rows={6} />
       ) : (
         <div className="tv-card overflow-hidden">
-          <div className="flex flex-col gap-3 border-b border-slate-200/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-3">
               <Select<BillStatus | 'ALL'>
                 aria-label="Lọc trạng thái hóa đơn"
@@ -425,12 +425,12 @@ export function BillsPage() {
                   { value: 'PAID', label: 'Đã thanh toán' },
                 ]}
               />
-              <span className="text-xs text-slate-500">
-                Mẹo: Các dòng ở trạng thái <strong>Chờ chốt số</strong> cho phép sửa trực tiếp
+              <span className="text-xs text-ink-muted">
+                Mẹo: Các dòng ở trạng thái <strong className="text-ink-secondary">Chờ chốt số</strong> cho phép sửa trực tiếp
                 chỉ số điện/nước mới.
               </span>
             </div>
-            <span className="font-mono text-xs font-semibold text-slate-600">
+            <span className="font-mono text-xs font-semibold text-ink-secondary">
               {filteredBills.length} hóa đơn
             </span>
           </div>

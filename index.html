@@ -7,16 +7,29 @@
       name="description"
       content="TrọViệt — Nền tảng quản lý nhà trọ, phòng cho thuê, hợp đồng tạm trú và hóa đơn điện nước dành cho chủ trọ Việt Nam."
     />
-    <meta name="theme-color" content="#0F766E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="theme-color" content="#02794E" />
+    <link rel="icon" type="image/png" href="/src/assets/logo.png" />
     <title>TrọViệt — Quản lý Nhà trọ Việt Nam</title>
+    <script>
+      (function () {
+        try {
+          var stored = window.localStorage.getItem('troviet-theme');
+          var resolved = stored === 'dark' ? 'dark' : 'light';
+          var root = document.documentElement;
+          root.classList.toggle('dark', resolved === 'dark');
+          root.dataset.theme = resolved;
+          root.style.colorScheme = resolved;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', resolved === 'dark' ? '#09110E' : '#02794E');
+          }
+        } catch (e) {
+          // Ignore storage access errors in restricted environments.
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-[#F4F7F6] text-[#0F172A] antialiased">
+  <body class="bg-canvas text-ink-primary antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

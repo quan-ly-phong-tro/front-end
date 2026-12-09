@@ -1,13 +1,15 @@
 import '@ant-design/v5-patch-for-react-19';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { StyleProvider } from '@ant-design/cssinjs';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import viVN from 'antd/locale/vi_VN';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
-import { troVietTheme } from '@/app/theme';
+import { createTroVietTheme } from '@/app/theme';
 import { RoleProvider } from '@/shared/hooks/RoleProvider';
+import { ThemeProvider } from '@/shared/hooks/ThemeProvider';
+import { useTheme } from '@/shared/hooks/useTheme';
 
 dayjs.locale('vi');
 
@@ -25,16 +27,27 @@ const queryClient = new QueryClient({
   },
 });
 
+function ThemedAppShell({ children }: { readonly children: ReactNode }) {
+  const { theme } = useTheme();
+  const antdTheme = useMemo(() => createTroVietTheme(theme), [theme]);
+
+  return (
+    <ConfigProvider locale={viVN} theme={antdTheme}>
+      <AntdApp>
+        <QueryClientProvider client={queryClient}>
+          <RoleProvider>{children}</RoleProvider>
+        </QueryClientProvider>
+      </AntdApp>
+    </ConfigProvider>
+  );
+}
+
 export function AppProviders({ children }: { readonly children: ReactNode }) {
   return (
     <StyleProvider layer>
-      <ConfigProvider locale={viVN} theme={troVietTheme}>
-        <AntdApp>
-          <QueryClientProvider client={queryClient}>
-            <RoleProvider>{children}</RoleProvider>
-          </QueryClientProvider>
-        </AntdApp>
-      </ConfigProvider>
+      <ThemeProvider>
+        <ThemedAppShell>{children}</ThemedAppShell>
+      </ThemeProvider>
     </StyleProvider>
   );
 }

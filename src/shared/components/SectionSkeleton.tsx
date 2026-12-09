@@ -43,7 +43,7 @@ export function RoomGridSkeleton({ count = 8 }: { readonly count?: number }) {
             <Skeleton.Input active size="small" style={{ width: 88, height: 22 }} />
           </div>
           <Skeleton active paragraph={{ rows: 2 }} title={false} />
-          <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-between border-t border-line pt-3">
             <Skeleton.Input active size="small" style={{ width: 96, height: 18 }} />
             <Skeleton.Input active size="small" style={{ width: 64, height: 18 }} />
           </div>
@@ -75,7 +75,7 @@ export function DataTableSkeleton({
         {Array.from({ length: rows }).map((_, index) => (
           <div
             key={index}
-            className="grid grid-cols-4 gap-2 border-t border-slate-100 pt-3 sm:gap-4"
+            className="grid grid-cols-4 gap-2 border-t border-line pt-3 sm:gap-4"
           >
             {[90, 80, 70, 60].map((width) => (
               <Skeleton.Input key={width} active block size="small" style={{ width: `${width}%`, minWidth: 0 }} />

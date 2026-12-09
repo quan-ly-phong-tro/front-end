@@ -9,7 +9,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
-    "preview": "vite preview --port 4173"
+    "preview": "vite preview --port 4173",
+    "https:setup": "bash scripts/setup-local-https.sh"
   },
   "dependencies": {
     "@ant-design/cssinjs": "^1.23.0",

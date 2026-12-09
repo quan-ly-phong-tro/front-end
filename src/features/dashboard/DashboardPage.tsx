@@ -59,8 +59,8 @@ function BillingHistory({ periods }: { readonly periods: readonly DashboardBilli
               <span className="tv-tabular text-right font-mono text-sm font-semibold wrap-break-word text-ink-primary">
                 {formatBilledTotal(period.totalVnd)}
               </span>
-              <div aria-hidden="true" className="col-span-2 h-1.5 overflow-hidden rounded-full bg-brand-50">
-                <div className="h-full rounded-full bg-brand-700"
+              <div aria-hidden="true" className="col-span-2 h-1.5 overflow-hidden rounded-full bg-brand-soft">
+                <div className="h-full rounded-full bg-brand-700 dark:bg-brand-400"
                   style={{ width: `${(Number(period.totalVnd) / largestTotal) * 100}%` }} />
               </div>
             </li>

@@ -6,6 +6,7 @@ import { ApiClientError, isApiErrorPayload } from '@/shared/utils/error';
 
 const DEFAULT_API_BASE_URL = '/api';
 export const LOGIN_ENDPOINT = '/v1/auth/login';
+export const GOOGLE_LOGIN_ENDPOINT = '/v1/auth/google';
 export const REFRESH_ENDPOINT = '/v1/auth/refresh';
 export const LOGOUT_ENDPOINT = '/v1/auth/logout';
 
@@ -21,7 +22,12 @@ type AuthenticatedRequest = InternalAxiosRequestConfig & {
 let pendingRefresh: { readonly version: number; readonly promise: Promise<AccessSession | null> } | null = null;
 
 function isSessionEndpoint(url?: string): boolean {
-  return url === LOGIN_ENDPOINT || url === REFRESH_ENDPOINT || url === LOGOUT_ENDPOINT;
+  return (
+    url === LOGIN_ENDPOINT ||
+    url === GOOGLE_LOGIN_ENDPOINT ||
+    url === REFRESH_ENDPOINT ||
+    url === LOGOUT_ENDPOINT
+  );
 }
 
 function invalidSession(): ApiClientError {
