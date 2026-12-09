@@ -8,7 +8,7 @@ export interface Account {
 }
 
 export interface LoginRequest {
-  readonly email: string;
+  readonly identity: string;
   readonly password: string;
 }
 

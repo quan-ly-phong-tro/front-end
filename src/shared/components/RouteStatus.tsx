@@ -22,7 +22,7 @@ export function NotFoundPage() {
         description="Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi trong hệ thống TrọViệt."
         action={
           <Link to="/">
-            <Button type="primary">Quay về Tổng quan</Button>
+            <Button type="primary">Về trang chủ</Button>
           </Link>
         }
       />

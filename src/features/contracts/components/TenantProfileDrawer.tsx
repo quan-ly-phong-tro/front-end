@@ -9,7 +9,7 @@ interface ProfileFormValues {
   readonly password: string;
   readonly fullName: string;
   readonly phone: string;
-  readonly cccd: string;
+  readonly cccd?: string;
   readonly hasResidence: boolean;
   readonly address?: string;
   readonly startsOn?: Dayjs;
@@ -38,7 +38,7 @@ export function TenantProfileDrawer({ profile, onClose, onSaved }: TenantProfile
     const details: SaveTenantProfileRequest = {
       fullName: values.fullName.trim(),
       phone: normalizePhone(values.phone),
-      cccd: values.cccd.trim(),
+      cccd: values.cccd?.trim() || null,
       temporaryResidence: values.hasResidence && values.startsOn && values.address
         ? {
             address: values.address.trim(),
@@ -49,7 +49,7 @@ export function TenantProfileDrawer({ profile, onClose, onSaved }: TenantProfile
     };
     saveProfile.mutate(profile
       ? { tenantAccountId: profile.tenantAccountId, profile: details }
-      : { account: { email: values.email.trim().toLowerCase(), password: values.password }, profile: details },
+      : { account: { email: values.email.trim().toLowerCase(), password: values.password, phone: details.phone }, profile: details },
     { onSuccess: onSaved });
   }
 
@@ -143,7 +143,7 @@ export function TenantProfileDrawer({ profile, onClose, onSaved }: TenantProfile
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Form.Item
             name="phone"
-            label="Số điện thoại"
+            label={profile ? 'Số điện thoại liên hệ' : 'Số điện thoại liên hệ và đăng nhập'}
             rules={[
               { required: true, message: 'Nhập số điện thoại.' },
               { pattern: phonePattern, transform: normalizePhone, message: 'Nhập 9–15 chữ số, có thể bắt đầu bằng +.' },
@@ -153,11 +153,8 @@ export function TenantProfileDrawer({ profile, onClose, onSaved }: TenantProfile
           </Form.Item>
           <Form.Item
             name="cccd"
-            label="Số CCCD"
-            rules={[
-              { required: true, message: 'Nhập số CCCD.' },
-              { pattern: /^[0-9]{12}$/, message: 'CCCD gồm đúng 12 chữ số.' },
-            ]}
+            label="Số CCCD (không bắt buộc)"
+            rules={[{ pattern: /^[0-9]{12}$/, message: 'CCCD gồm đúng 12 chữ số.' }]}
           >
             <Input inputMode="numeric" autoComplete="off" maxLength={12} className="font-mono tv-tabular" />
           </Form.Item>

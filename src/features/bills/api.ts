@@ -4,7 +4,7 @@ import {
   httpClient,
   unwrapApiResponse,
 } from '@/shared/api/httpClient';
-import type { MonthlyBillRecord } from '@/features/bills/types';
+import type { IssuedBill, MonthlyBillRecord } from '@/features/bills/types';
 
 function buildMockBills(month: number, year: number): readonly MonthlyBillRecord[] {
   const periodPrefix = `HDN-${year}${String(month).padStart(2, '0')}`;
@@ -132,6 +132,10 @@ function buildMockBills(month: number, year: number): readonly MonthlyBillRecord
       status: isPreviousMonth ? 'PAID' : 'DRAFT',
     },
   ];
+}
+
+export function fetchIssuedBills(signal: AbortSignal): Promise<readonly IssuedBill[]> {
+  return unwrapApiResponse(httpClient.get<ApiResponse<readonly IssuedBill[]>>('/v1/bills', { signal }));
 }
 
 export async function fetchMonthlyBills(

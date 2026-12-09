@@ -1,3 +1,12 @@
+export interface IssuedBill {
+  readonly id: string;
+  readonly contractId: string;
+  readonly billingMonth: string;
+  readonly electricityUnits: number;
+  readonly waterUnits: number;
+  readonly total: number;
+}
+
 export type BillStatus = 'DRAFT' | 'SENT' | 'PAID' | 'OVERDUE';
 
 export interface MonthlyBillRecord {

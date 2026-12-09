@@ -67,7 +67,7 @@ export function DataTableSkeleton({
       aria-live="polite"
       aria-label="Đang tải bảng dữ liệu"
     >
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Skeleton.Input active size="default" style={{ width: 220 }} />
         <Skeleton.Button active size="default" style={{ width: 120 }} />
       </div>
@@ -75,12 +75,11 @@ export function DataTableSkeleton({
         {Array.from({ length: rows }).map((_, index) => (
           <div
             key={index}
-            className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3"
+            className="grid grid-cols-4 gap-2 border-t border-slate-100 pt-3 sm:gap-4"
           >
-            <Skeleton.Input active size="small" style={{ width: '28%' }} />
-            <Skeleton.Input active size="small" style={{ width: '24%' }} />
-            <Skeleton.Input active size="small" style={{ width: '18%' }} />
-            <Skeleton.Input active size="small" style={{ width: '16%' }} />
+            {[90, 80, 70, 60].map((width) => (
+              <Skeleton.Input key={width} active block size="small" style={{ width: `${width}%`, minWidth: 0 }} />
+            ))}
           </div>
         ))}
       </div>

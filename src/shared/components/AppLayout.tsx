@@ -10,8 +10,9 @@ import {
   Menu,
   ReceiptText,
   Server,
+  ShieldCheck,
 } from 'lucide-react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { API_BASE_URL } from '@/shared/api/httpClient';
 import { useRole } from '@/shared/hooks/useRole';
 import { cn } from '@/shared/utils/format';
@@ -23,36 +24,47 @@ interface NavItem {
   readonly icon: typeof LayoutDashboard;
 }
 
-const NAV_ITEMS: readonly NavItem[] = [
+const LANDLORD_NAV: readonly NavItem[] = [
   {
-    path: '/',
+    path: '/landlord',
     label: 'Tổng quan',
     shortHint: 'KPI, doanh thu & cảnh báo tạm trú',
     icon: LayoutDashboard,
   },
   {
-    path: '/rooms',
+    path: '/landlord/rooms',
     label: 'Khu trọ & Phòng',
     shortHint: 'Sơ đồ phòng & bảng giá dịch vụ',
     icon: Building2,
   },
   {
-    path: '/contracts',
+    path: '/landlord/contracts',
     label: 'Khách & Hợp đồng',
     shortHint: 'Hồ sơ người thuê, tạm trú & hợp đồng',
     icon: FileSignature,
   },
   {
-    path: '/bills',
+    path: '/landlord/bills',
     label: 'Điện nước & Hóa đơn',
     shortHint: 'Chốt chỉ số & thu tiền hàng tháng',
     icon: ReceiptText,
   },
 ];
 
+const ADMIN_NAV: readonly NavItem[] = [
+  { path: '/admin', label: 'Tổng quan quản trị', shortHint: 'Tài khoản theo vai trò', icon: ShieldCheck },
+];
+
+type WorkspaceRole = 'ADMIN' | 'LANDLORD';
+
+const workspaces = {
+  ADMIN: { menuItems: ADMIN_NAV, roleLabel: 'Admin tổng', title: 'Quản trị hệ thống' },
+  LANDLORD: { menuItems: LANDLORD_NAV, roleLabel: 'Chủ trọ', title: 'Vận hành nhà trọ' },
+} satisfies Record<WorkspaceRole, { menuItems: readonly NavItem[]; roleLabel: string; title: string }>;
+
 function BrandMark({ collapsed }: { readonly collapsed: boolean }) {
   return (
-    <div className="flex items-center gap-3 px-1">
+    <Link to="/" aria-label="TrọViệt, trang chủ" className="flex items-center gap-3 px-1">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm ring-1 ring-teal-400/30">
         <svg
           width="20"
@@ -85,21 +97,19 @@ function BrandMark({ collapsed }: { readonly collapsed: boolean }) {
           </div>
         </div>
       ) : null}
-    </div>
+    </Link>
   );
 }
 
 interface SidebarContentProps {
+  readonly role: WorkspaceRole;
   readonly collapsed: boolean;
   readonly onNavigate?: () => void;
 }
 
-function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
-  const { account, canManageOperations } = useRole();
-  const menuItems = canManageOperations ? NAV_ITEMS : NAV_ITEMS.filter((item) =>
-    item.path === '/contracts' || item.path === '/bills',
-  );
-  const roleLabel = account?.role === 'LANDLORD' ? 'Chủ trọ' : 'Khách thuê';
+function SidebarContent({ role, collapsed, onNavigate }: SidebarContentProps) {
+  const { account } = useRole();
+  const { menuItems, roleLabel, title } = workspaces[role];
 
   return (
     <div className="flex h-full flex-col bg-[#0B1320] text-slate-200">
@@ -110,7 +120,7 @@ function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
       <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4" aria-label="Điều hướng chính">
         {!collapsed ? (
           <div className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-            Vận hành nhà trọ
+            {title}
           </div>
         ) : null}
 
@@ -120,7 +130,7 @@ function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === '/'}
+              end
               onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
@@ -190,18 +200,14 @@ function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
   );
 }
 
-export function AppLayout() {
+export function AppLayout({ role }: { readonly role: WorkspaceRole }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const { endSession } = useRole();
 
-  const activeNav =
-    NAV_ITEMS.find((item) =>
-      item.path === '/'
-        ? location.pathname === '/'
-        : location.pathname.startsWith(item.path),
-    ) ?? NAV_ITEMS[0];
+  const { menuItems } = workspaces[role];
+  const activeNav = menuItems.find((item) => item.path === location.pathname) ?? menuItems[0];
 
   return (
     <div className="flex min-h-screen bg-[#F4F7F6] text-slate-900">
@@ -212,7 +218,7 @@ export function AppLayout() {
           collapsed ? 'w-[74px]' : 'w-[252px]',
         )}
       >
-        <SidebarContent collapsed={collapsed} />
+        <SidebarContent role={role} collapsed={collapsed} />
         <button
           type="button"
           onClick={() => setCollapsed((prev) => !prev)}
@@ -237,6 +243,7 @@ export function AppLayout() {
         styles={{ body: { padding: 0 } }}
       >
         <SidebarContent
+          role={role}
           collapsed={false}
           onNavigate={() => setMobileMenuOpen(false)}
         />

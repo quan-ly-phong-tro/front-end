@@ -44,12 +44,13 @@ export interface TenantProfile {
 export interface SaveTenantProfileRequest {
   readonly fullName: string;
   readonly phone: string;
-  readonly cccd: string;
+  readonly cccd: string | null;
   readonly temporaryResidence: TemporaryResidence | null;
 }
 
 export interface TenantAccountCredentials {
   readonly email: string;
+  readonly phone: string;
   readonly password: string;
 }
 
